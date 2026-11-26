@@ -13,6 +13,7 @@ finish-args:
   - --env=PULSE_PROP_media.category=Manager
   - --system-talk-name=org.bluez
   - --talk-name=org.mpris.MediaPlayer2.*
+  - --talk-name=org.kde.StatusNotifierWatcher
   - --socket=pulseaudio
   - --device=dri
 

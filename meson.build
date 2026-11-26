@@ -13,6 +13,7 @@ gnome = import('gnome')
 i18n = import('i18n')
 subdir('data')
 subdir('src')
+subdir('tests')
 subdir('po')
 
 gvc_namespace = 'budslink-gvc'

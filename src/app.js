@@ -16,6 +16,7 @@ import {DbusService} from './lib/dbusService.js';
 import {BluetoothClient} from './lib/bluetoothClient.js';
 import {initConfigureWindowLauncher} from './lib/confirueWindowlauncher.js';
 import {EnhancedDeviceSupportManager} from './lib/enhancedDeviceSupportManager.js';
+import {TrayIcon} from './lib/trayIcon.js';
 
 Gio._promisify(Gio, 'bus_get');
 Gio._promisify(Gio.DBusProxy, 'new');
@@ -189,8 +190,14 @@ export const BudsLinkApplication = GObject.registerClass({
         if (enabled && !this._isBackgroundHeld) {
             this._isBackgroundHeld = true;
             this.hold();
+            this._trayIcon = new TrayIcon(this.get_dbus_connection(), AppId,
+                () => this.activate(), this._log);
             this._log.info('run-in-background enabled');
         } else if (!enabled && this._isBackgroundHeld) {
+            this._trayIcon?.destroy();
+            this._trayIcon = null;
+            if (this._window && !this._window.visible)
+                this._window.present();
             this._isBackgroundHeld = false;
             this.release();
             this._log.info('run-in-background disabled');
@@ -199,6 +206,7 @@ export const BudsLinkApplication = GObject.registerClass({
 
     _onActivate() {
         if (this._window) {
+            this._window.unminimize();
             this._window.present();
             return;
         }
@@ -220,6 +228,15 @@ export const BudsLinkApplication = GObject.registerClass({
             this._devicesGrp = null;
             this._noDeviceRow = null;
             return false;
+        });
+
+        this._window.connect('realize', window => {
+            const surface = window.get_surface();
+            surface.connect('notify::state', () => {
+                if (this._trayIcon?.available &&
+                    (surface.get_state() & Gdk.ToplevelState.MINIMIZED))
+                    window.set_visible(false);
+            });
         });
 
         const toolbarView = new Adw.ToolbarView();
@@ -360,6 +377,8 @@ export const BudsLinkApplication = GObject.registerClass({
         }
 
         if (this._isBackgroundHeld) {
+            this._trayIcon?.destroy();
+            this._trayIcon = null;
             this.release();
             this._isBackgroundHeld = false;
         }
