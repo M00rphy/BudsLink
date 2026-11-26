@@ -154,6 +154,7 @@
         <file>lib/devices/redmiBuds/redmiBudsSocket.js</file>
         <file>lib/devices/redmiBuds/deviceConfigs/FlipBudsPro.js</file>
         <file>lib/devices/redmiBuds/deviceConfigs/RedmiAirDots3Pro.js</file>
+        <file>lib/devices/redmiBuds/deviceConfigs/RedmiHeadphonesNeo.js</file>
         <file>lib/devices/redmiBuds/deviceConfigs/RedmiBuds3.js</file>
         <file>lib/devices/redmiBuds/deviceConfigs/RedmiBuds3Pro.js</file>
         <file>lib/devices/redmiBuds/deviceConfigs/RedmiBuds4.js</file>

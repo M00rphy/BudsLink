@@ -2,6 +2,7 @@
 
 import FlipBudsPro from './deviceConfigs/FlipBudsPro.js';
 import RedmiAirDots3Pro from './deviceConfigs/RedmiAirDots3Pro.js';
+import RedmiHeadphonesNeo from './deviceConfigs/RedmiHeadphonesNeo.js';
 import RedmiBuds3 from './deviceConfigs/RedmiBuds3.js';
 import RedmiBuds3Pro from './deviceConfigs/RedmiBuds3Pro.js';
 import RedmiBuds4 from './deviceConfigs/RedmiBuds4.js';
@@ -36,6 +37,7 @@ import XiaomiOpenWearPro from './deviceConfigs/XiaomiOpenWearPro.js';
 export const RedmiBudsModelList = [
     FlipBudsPro,
     RedmiAirDots3Pro,
+    RedmiHeadphonesNeo,
     RedmiBuds3,
     RedmiBuds3Pro,
     RedmiBuds4,
