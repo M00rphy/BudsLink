@@ -115,7 +115,7 @@ export const RedmiBudsSocket = GObject.registerClass({
         if (!this._pendingRequest)
             return;
 
-        if (msg.type !== MessageType.RESPONSE || msg.type !== MessageType.EARBUDS_RESPONSE)
+        if (msg.type !== MessageType.RESPONSE && msg.type !== MessageType.EARBUDS_RESPONSE)
             return;
 
         const pending = this._pendingRequest;
@@ -687,7 +687,7 @@ export const RedmiBudsSocket = GObject.registerClass({
     }
 
     _getAdaptiveNC() {
-        this._getConfig(ConfigType.ANC, 'Get AdaptiveNC');
+        this._getConfig(ConfigType.ADAPTIVE_ANC, 'Get AdaptiveNC');
     }
 
     _parseAdaptiveNC(data) {

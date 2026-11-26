@@ -7,9 +7,11 @@ export default {
         pid: [0x50F0],
     },
 
-    // shortcut: control bytes follow existing Redmi profiles; verify against a Neo capture.
+    batterySlot: 2,
+
+    // shortcut: unobserved control bytes reuse Redmi mappings; update if a Neo capture differs.
     eqPreset: {
-        standard: 0x00,
+        balanced: 0x15,
         base: 0x05,
         treble: 0x06,
         voice: 0x01,

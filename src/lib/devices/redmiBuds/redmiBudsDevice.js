@@ -490,6 +490,11 @@ export const RedmiBudsDevice = GObject.registerClass({
     }
 
     updateBatteryProps(props) {
+        if (this._modelData?.batterySlot === 2) {
+            props.battery1Level = props.battery2Level;
+            props.battery1Status = props.battery2Status;
+        }
+
         this._props = {...this._props, ...props};
 
         if (!this._modelData)
