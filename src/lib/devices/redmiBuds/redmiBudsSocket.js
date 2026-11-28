@@ -45,6 +45,8 @@ export const RedmiBudsSocket = GObject.registerClass({
         this._modelData = null;
         this._challenge = [];
 
+        // Dual-connection buds give this channel to one host at a time.
+        this._retryConnect = true;
         this.startSocket();
     }
 

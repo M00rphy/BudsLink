@@ -7,6 +7,10 @@ import {createLogger, getDeviceIdentifier} from './logger.js';
 
 const LOG_BYTES = true;
 
+// Used when a subclass sets _retryConnect: the earbuds' control channel can be
+// held by another host (dual connection), so keep trying until it is released.
+const CONNECT_RETRY_DELAYS_MS = [5000, 10000, 20000, 30000];
+
 function pathToMac(path) {
     const idx = path.indexOf('dev_');
     if (idx === -1)
@@ -31,17 +35,32 @@ export const SocketHandler = GObject.registerClass({
         this._cancellable = new Gio.Cancellable();
         this._output_queue = [];
         this._fallback = fallback;
+        this._retryConnect = false;
+        this._retryDelaysMs = CONNECT_RETRY_DELAYS_MS;
+        this._retryAttempt = 0;
+        this._retryTimeoutId = null;
+        this._stopped = false;
     }
 
     /* eslint-disable no-await-in-loop */
     async startSocket() {
+        if (this._stopped)
+            return;
+
         const fd = await this._profileManager.acquireFd(
             this._profile.type,
             this._profile.uuid,
             this._devicePath
         );
 
+        if (this._stopped) {
+            if (fd !== -1)
+                this._discardFd(fd);
+            return;
+        }
+
         if (fd !== -1) {
+            this._retryAttempt = 0;
             await this._attachSocket(fd);
             return;
         }
@@ -93,8 +112,36 @@ export const SocketHandler = GObject.registerClass({
                 }
             }
         }
+
+        if (!this.running)
+            this._scheduleConnectRetry();
     }
     /* eslint-enable no-await-in-loop */
+
+    _scheduleConnectRetry() {
+        if (!this._retryConnect || this._stopped || this._retryTimeoutId)
+            return;
+
+        const delays = this._retryDelaysMs;
+        const delay = delays[Math.min(this._retryAttempt, delays.length - 1)];
+        this._retryAttempt++;
+
+        this._socketLog.info(`Profile connection unavailable, retrying in ${delay / 1000}s`);
+        this._retryTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
+            this._retryTimeoutId = null;
+            this.startSocket();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _discardFd(fd) {
+        try {
+            Gio.Socket.new_from_fd(fd).close();
+        } catch (e) {
+            this._socketLog.error(e, 'Error closing discarded fd');
+        }
+        this._profileManager.releaseFd(this._devicePath, true);
+    }
 
     // Credits: GSCConnect
     // https://github.com/jtojnar/gnome-shell-extension-gsconnect/
@@ -198,6 +245,11 @@ export const SocketHandler = GObject.registerClass({
     }
 
     destroy() {
+        this._stopped = true;
+        if (this._retryTimeoutId)
+            GLib.source_remove(this._retryTimeoutId);
+        this._retryTimeoutId = null;
+
         if (!this.running)
             return;
 
