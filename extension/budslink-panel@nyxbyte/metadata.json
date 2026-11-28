@@ -1,0 +1,7 @@
+{
+  "uuid": "budslink-panel@nyxbyte",
+  "name": "BudsLink Panel",
+  "description": "Battery and noise control for earbuds and headphones managed by BudsLink, in the top bar.",
+  "shell-version": ["46"],
+  "version": 1
+}
